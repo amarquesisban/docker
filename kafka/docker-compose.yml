@@ -1,0 +1,28 @@
+version: '3.7'
+
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1 
+    container_name: kafka
+    ports:
+      - "9092:9092"
+    
+    user: "1000:1000" # Vital para evitar permisos de escritura en kafka-data
+
+    environment:
+      # Definimos el ID por si la aplicación Kafka lo necesita en el arranque
+      KAFKA_CLUSTER_ID: 'fReTPRLsQNq_qf5Ob_PceA'
+      KAFKA_CFG_CLUSTER_ID: 'fReTPRLsQNq_qf5Ob_PceA'
+      KAFKA_HEAP_OPTS: "-Xmx512M -Xms512M" # Recomendado para rendimiento
+
+    volumes:
+      # Tus datos formateados
+      - ./kafka-data:/tmp/kraft-storage
+      # Tu configuración correcta
+      - ./server-kraft.properties:/etc/kafka/server.properties 
+      
+    #  ESTA LÍNEA ES CLAVE: Ejecutar Kafka Server Start directamente 
+    command: 
+      - bash 
+      - -c 
+      - "/bin/kafka-server-start /etc/kafka/server.properties"

@@ -1,0 +1,45 @@
+
+
+# Para generar un cluster kafka es necesario un uuid válido.
+Ejecuta el comando corregido en tu terminal WSL para obtener el UUID válido
+docker run --rm confluentinc/cp-kafka:7.6.1 kafka-storage random-uuid
+
+# Genera un UUID válido
+[UUID_VALIDO]
+fReTPRLsQNq_qf5Ob_PceA
+
+# Comando de Formateo (usando -u root). -u root posibilita la ejecución como root pese a no ser root
+docker run --rm -u root -v $(pwd)/kafka-data:/tmp/kraft-storage -v $(pwd)/server-kraft.properties:/tmp/server-kraft.properties confluentinc/cp-kafka:7.6.1 kafka-storage format --config /tmp/server-kraft.properties --cluster-id [UUID_VALIDO]
+
+docker run --rm -u root -v $(pwd)/kafka-data:/tmp/kraft-storage -v $(pwd)/server-kraft.properties:/tmp/server-kraft.properties confluentinc/cp-kafka:7.6.1 kafka-storage format --config /tmp/server-kraft.properties --cluster-id fReTPRLsQNq_qf5Ob_PceA
+
+#para levantar el docker-compose 
+docker-compose up -d
+
+#para ver los logs
+docker-compose logs -f kafka
+
+#para parar el docker-compose 
+docker-compose down
+
+
+#En caso de fallo para limipar los datos
+rm -rf kafka-data
+docker-compose rm -f kafka
+
+#Comandos docker
+    docker exec kafka kafka-topics --create --topic usuarios --bootstrap-server localhost:9092 --partitions 1 --replication-factor 1
+    docker exec kafka kafka-topics --describe --topic usuarios --bootstrap-server localhost:9092
+    docker exec kafka kafka-topics --describe --bootstrap-server localhost:9092
+#lista de topics
+    docker exec kafka kafka-topics --bootstrap-server localhost:9092 --list
+#crear un productor de forma iterativa (iterativo significa que puedo enviar mensajes uno detras de otro)    
+   docker exec -it kafka kafka-console-producer --bootstrap-server localhost:9092 --topic usuarios
+
+#Para consumirlos 
+La instrucción para empezar a leer (--from-beginning). desde el primer mensaje sino los antiguos no los leer
+docker exec -it kafka kafka-console-consumer --bootstrap-server localhost:9092 --topic usuarios --from-beginning
+
+
+#puedo limitar la partición que quiero que vayan utilizando --parse.key y key.separator=:
+    docker exec kafka kafka-topics --create --topic usuarios --bootstrap-server localhost:9092 --property parse.key=true --property key.separator=:
